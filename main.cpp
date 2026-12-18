@@ -1,3 +1,4 @@
+
 #include <iostream>
 #include <limits>
 #include <stdexcept>
@@ -36,8 +37,7 @@ class Queue {
             capacity = newCapacity;
             head = 0;
     
-            cout << "Tablica zostala powiekszona do "
-                 << capacity << " elementow.\n";
+            cout << "Tablica zostala powiekszona do " << capacity << " elementow.\n";
         }
     
     public:
@@ -323,8 +323,7 @@ int main() {
             queue.enqueue(value);
 
             cout << "Liczba elementow: " << queue.size() << "\n";
-            cout << "Pojemnosc tablicy: "
-                 << queue.getCapacity() << "\n";
+            cout << "Pojemnosc tablicy: " << queue.getCapacity() << "\n";
 
             break;
         }
@@ -335,8 +334,7 @@ int main() {
             int removedValue;
 
             if (queue.dequeue(removedValue)) {
-                cout << "Usunieto element: "
-                     << removedValue << "\n";
+                cout << "Usunieto element: " << removedValue << "\n";
             }
             else {
                 cout << "Kolejka jest pusta!\n";
@@ -351,8 +349,7 @@ int main() {
             int firstValue;
 
             if (queue.front(firstValue)) {
-                cout << "Pierwszy element: "
-                     << firstValue << "\n";
+                cout << "Pierwszy element: " << firstValue << "\n";
             }
             else {
                 cout << "Kolejka jest pusta!\n";
@@ -417,8 +414,7 @@ int main() {
             int sum = recursiveSum(values, length, calls);
 
             cout << "Suma elementow: " << sum << "\n";
-            cout << "Liczba wywolan rekurencyjnych: "
-                 << calls << "\n";
+            cout << "Liczba wywolan rekurencyjnych: " << calls << "\n";
 
             break;
         }
