@@ -18,6 +18,10 @@ class Queue {
     
         // Enlarging array capacity
         void grow() {
+            if(capacity > numeric_limits<int>::max() / 2){
+                throw length_error("Nie mozna dalej powiekszyc kolejki.");
+            }
+            
             int newCapacity = capacity * 2;
     
             int* newData = new int[newCapacity];
@@ -36,7 +40,7 @@ class Queue {
             capacity = newCapacity;
             firstElemIndex = 0;
     
-            cout << "Tablica zostala powiekszona do " << capacity << " elementow.\n";
+            cout << "\n# Tablica zostala powiekszona do " << capacity << " elementow.\n";
         }
     
     public:
@@ -72,7 +76,7 @@ class Queue {
             data[lastElemIndex] = value;
             count++;
             
-            cout << "Dodano element: " << value << "\n";
+            cout << "# Dodano element: " << value << "\n";
         }
         
         // Pop first element from Queue
@@ -111,6 +115,16 @@ class Queue {
             return capacity;
         }
         
+        // Returns pointer to existing Queue array
+        const int* getData() const {
+            return data;
+        }
+        
+        // Returns index of first Queue element
+        int getFirstElemIndex() const {
+            return firstElemIndex;
+        }
+        
         // Printing out the entire queue
         void print() {
             if(isEmpty()){
@@ -118,7 +132,7 @@ class Queue {
                 return;
             }
             
-            cout << "Elementy kolejki: ";
+            cout << "# Elementy kolejki: ";
             
             for (int i = 0; i < count; i++) {
                 cout << data[(firstElemIndex + i) % capacity] << " ";
@@ -133,30 +147,34 @@ class Queue {
             
             capacity = other.capacity;
             count = other.count;
-            head = 0;
+            firstElemIndex = 0;
             
             data = new int[capacity];
             
             for (int i = 0; i < count; i++) {
-                data[i] = other.data[(other.head + i) % other.capacity];
+                data[i] = other.data[(other.firstElemIndex + i) % other.capacity];
             }
         }
 };
 
 
 // =====================================================
-//              RECURRENCE - SUM ARRAY
+//              RECURRENCE - SUM QUEUE ELEMENTS
 // =====================================================
-int recursiveSum(const int* array, int length, int& calls, int index = 0) {
+long long recursiveSum(const int* array, int length, int& calls, int firstElemIndex, int capacity, int index = 0){
     // Counting function calls
     calls++;
 
-    // Stop
-    if(array == nullptr || index >= length){
+    // Stop condition
+    if (array == nullptr || index >= length) {
         return 0;
     }
-    
-    return array[index] + recursiveSum(array, length, calls, index + 1);
+
+    // Get actual index in circular Queue array
+    int currentIndex = (firstElemIndex + index) % capacity;
+
+    // Sum current element and call function recursively
+    return array[currentIndex] + recursiveSum(array, length, calls, firstElemIndex, capacity, index + 1);
 }
 
 
@@ -164,15 +182,16 @@ int recursiveSum(const int* array, int length, int& calls, int index = 0) {
 //              PASSING BY VALUE
 // =====================================================
 void demonstrateByValue(Queue queue) {
-    cout << "\n--- TEST PRZEKAZANIA PRZEZ WARTOSC ---\n";
+    cout << "\n--- TEST PRZEKAZANIA PRZEZ WARTOSC ---";
+    cout << "\n *      Usuwamy pierszy element     * \n";
 
     int removedValue;
 
     if (queue.dequeue(removedValue)) {
-        cout << "Usunieto z kopii: " << removedValue << "\n";
+        cout << "# Usunieto z kopii: " << removedValue << "\n";
     }
 
-    cout << "Kopia po usunieciu:\n";
+    cout << "# Kopia po usunieciu:\n";
     queue.print();
 }
 
@@ -181,12 +200,13 @@ void demonstrateByValue(Queue queue) {
 //              PASSING BY REFERENCE
 // =====================================================
 void demonstrateByReference(Queue& queue) {
-    cout << "\n--- TEST PRZEKAZANIA PRZEZ REFERENCJE ---\n";
+    cout << "\n--- TEST PRZEKAZANIA PRZEZ REFERENCJE ---";
+    cout << "\n *      Usuwamy pierszy element     * \n";
 
     int removedValue;
 
     if (queue.dequeue(removedValue)) {
-        cout << "Usunieto z oryginalnej kolejki: " << removedValue << "\n";
+        cout << "# Usunieto z oryginalnej kolejki: " << removedValue << "\n";
         
     } else {
         cout << "Kolejka jest pusta.\n";
@@ -228,7 +248,7 @@ void showMenu() {
     cout << "4. Wypisz cala kolejke\n";
     cout << "5. Pokaz rozmiar i pojemnosc\n";
     cout << "6. Oblicz rekurencyjna sume tablicy\n";
-    cout << "7. Test recznego kopiowania kolejki\n";
+    cout << "7. Test przekazania przez wartosc\n";
     cout << "8. Test przekazania przez referencje\n";
     cout << "0. Wyjscie\n";
 
@@ -253,50 +273,54 @@ int main() {
         }
         
         switch(option){
-            case 1: // Add element
+            case 1: { // Add element
                 int value;
                 
-                if (!readInt("Podaj wartosc: ", value)) {
+                if (!readInt("# Podaj wartosc: ", value)) {
                     return 0;
                 }
                 
                 queue.enqueue(value);
                 
-                cout << "Liczba elementow: " << queue.size() << "\n";
-                cout << "Pojemnosc tablicy: " << queue.getCapacity() << "\n";
+                cout << "# Liczba elementow: " << queue.size() << "\n";
+                cout << "# Pojemnosc tablicy: " << queue.getCapacity() << "\n";
                 
                 break;
-            case 2: // Dequeue element
+            }
+            case 2: { // Dequeue element
                 int removedValue;
                 
                 if(queue.dequeue(removedValue)){
-                    cout << "Usunieto element: " << removedValue << "\n";
+                    cout << "# Usunieto element: " << removedValue << "\n";
                     
                 } else {
-                    cout << "Kolejka jest pusta!\n";
+                    cout << "# Kolejka jest pusta!\n";
                 }
                 
                 break;
-            case 3: // Display first element
+            }
+            case 3: { // Display first element
                 int firstValue;
                 
                 if(queue.front(firstValue)){
-                    cout << "Pierwszy element: " << firstValue << "\n";
+                    cout << "# Pierwszy element: " << firstValue << "\n";
                     
                 }
                 else {
-                    cout << "Kolejka jest pusta!\n";
+                    cout << "# Kolejka jest pusta!\n";
                 }
                 
                 break;
-            case 4: // Print out the Queue elements
+            }
+            case 4: { // Print out the Queue elements
                 queue.print();
                 
                 break;
-            case 5: // Display size, capacity and isEmpty from the Queue
-                cout << "Liczba elementow: " << queue.size() << "\n";
-                cout << "Pojemnosc tablicy: " << queue.getCapacity() << "\n";
-                cout << "Kolejka jest pusta: ";
+            }
+            case 5: { // Display size, capacity and isEmpty from the Queue
+                cout << "# Liczba elementow: " << queue.size() << "\n";
+                cout << "# Pojemnosc tablicy: " << queue.getCapacity() << "\n";
+                cout << "# Kolejka jest pusta: ";
                 
                 if(queue.isEmpty()){
                     cout << "Tak\n";
@@ -306,69 +330,58 @@ int main() {
                 }
                 
                 break;
-            case 6: // Reccurenting sum array
-                int length;
-                
-                // Get form user number of elemets to sum
-                if(!readInt("Podaj liczbe elementow (0-100): ", length)){
-                    return 0;
-                }
-                
-                if (length < 0 || length > 100) {
-                    cout << "Niepoprawna liczba elementow.\n";
-                    break;
-                }
-                
-                int values[100];
-                
-                for (int i = 0; i < length; i++) {
-                
-                    if (!readInt(
-                        "Podaj element " + to_string(i + 1) + ": ",
-                        values[i])) {
-                        return 0;
-                    }
-                }
-                
+            }
+            case 6: { // Recursive sum of Queue elements
                 int calls = 0;
                 
-                int sum = recursiveSum(values, length, calls);
+                long long sum = recursiveSum(
+                    queue.getData(),
+                    queue.size(),
+                    calls,
+                    queue.getFirstElemIndex(),
+                    queue.getCapacity()
+                );
                 
-                cout << "Suma elementow: " << sum << "\n";
-                cout << "Liczba wywolan rekurencyjnych: " << calls << "\n";
+                cout << "# Suma elementow kolejki: " << sum << "\n";
+                cout << "# Liczba wywolan rekurencyjnych: " << calls << "\n";
                 
                 break;
-            case 7: // Copying Queue
+            }
+            case 7: { // Copying Queue
                 
-                cout << "\nOryginalna kolejka przed kopiowaniem:\n";
+                cout << "\n# Oryginalna kolejka przed kopiowaniem:\n";
                 queue.print();
                 
                 demonstrateByValue(queue);
                 
-                cout << "Oryginalna kolejka po kopiowaniu:\n";
+                cout << "# Oryginalna kolejka po kopiowaniu:\n";
                 queue.print();
                 
                 break;
-            case 8: // Passing by reference
+            }
+            case 8: { // Passing by reference
                 
-                cout << "\nOryginalna kolejka przed wywolaniem:\n";
+                cout << "\n# Oryginalna kolejka przed wywolaniem:\n";
                 queue.print();
                 
                 demonstrateByReference(queue);
                 
-                cout << "Oryginalna kolejka po wywolaniu:\n";
+                cout << "# Oryginalna kolejka po wywolaniu:\n";
                 queue.print();
                 
                 break;
-            case 0: // Exit
+            }
+            case 0: { // Exit
                 
-                cout << "Koniec programu.\n";
+                cout << "# Koniec programu.\n";
                 running = false;
                 
                 break;
-            default:
-                cout << "Niepoprawna opcja!\n";
+            }
+            default: {
+                cout << "# Niepoprawna opcja!\n";
                 break;
+            }
         }
     }
 
