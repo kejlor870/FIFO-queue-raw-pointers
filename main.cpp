@@ -1,4 +1,3 @@
-
 #include <iostream>
 #include <limits>
 #include <stdexcept>
@@ -6,9 +5,6 @@
 
 using namespace std;
 
-// =====================================================
-// KLASA QUEUE - kolejka FIFO
-// =====================================================
 class Queue {
     private:
         int* data;
