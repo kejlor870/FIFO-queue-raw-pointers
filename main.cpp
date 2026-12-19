@@ -37,6 +37,7 @@ class Queue {
     
             // Assign new enlarged array data
             data = newData;
+            newData = nullptr;
             capacity = newCapacity;
             firstElemIndex = 0;
     
@@ -95,7 +96,7 @@ class Queue {
         }
         
         // Getter for first element in Queue
-        bool front(int& firstValue) {
+        bool front(int& firstValue) const {
             if(isEmpty()) return false;
             
             firstValue = data[firstElemIndex];
@@ -103,15 +104,15 @@ class Queue {
             return true;
         }
         
-        bool isEmpty() {
+        bool isEmpty() const {
             return count == 0;
         }
         
-        int size() {
+        int size() const {
             return count;
         }
         
-        int getCapacity() {
+        int getCapacity() const {
             return capacity;
         }
         
@@ -126,13 +127,13 @@ class Queue {
         }
         
         // Printing out the entire queue
-        void print() {
+        void print() const {
             if(isEmpty()){
-                cout << "Kolejka jest pusta.\n";
+                cout << "\tKolejka jest pusta.\n";
                 return;
             }
             
-            cout << "# Elementy kolejki: ";
+            cout << "\tElementy kolejki: ";
             
             for (int i = 0; i < count; i++) {
                 cout << data[(firstElemIndex + i) % capacity] << " ";
@@ -154,6 +155,34 @@ class Queue {
             for (int i = 0; i < count; i++) {
                 data[i] = other.data[(other.firstElemIndex + i) % other.capacity];
             }
+        }
+        
+        // Copy assignment operator
+        Queue& operator=(const Queue& other) {
+            // Check if we are assigning Queue to itself
+            if(this == &other) return *this;
+            
+            // Create new array
+            int* newData = new int[other.capacity];
+            
+            // Copy elements in FIFO order
+            for (int i = 0; i < other.count; i++) {
+                newData[i] = other.data[(other.firstElemIndex + i) % other.capacity];
+            }
+            
+            // Delete old array
+            delete[] data;
+            data = nullptr;
+            
+            // Assign new array
+            data = newData;
+            newData = nullptr;
+            
+            capacity = other.capacity;
+            count = other.count;
+            firstElemIndex = 0;
+            
+            return *this;
         }
 };
 
