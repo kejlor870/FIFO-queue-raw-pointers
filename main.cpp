@@ -159,7 +159,7 @@ class Queue {
         
         // Copy assignment operator
         Queue& operator=(const Queue& other) {
-            // Check if we are assigning Queue to itself
+            // Check if assigning Queue to itself
             if(this == &other) return *this;
             
             // Create new array
@@ -186,7 +186,6 @@ class Queue {
         }
 };
 
-
 // =====================================================
 //              RECURRENCE - SUM QUEUE ELEMENTS
 // =====================================================
@@ -195,7 +194,7 @@ long long recursiveSum(const int* array, int length, int& calls, int firstElemIn
     calls++;
 
     // Stop condition
-    if (array == nullptr || index >= length) {
+    if (array == nullptr || index >= length || capacity <= 0) {
         return 0;
     }
 
@@ -206,31 +205,32 @@ long long recursiveSum(const int* array, int length, int& calls, int firstElemIn
     return array[currentIndex] + recursiveSum(array, length, calls, firstElemIndex, capacity, index + 1);
 }
 
-
 // =====================================================
 //              PASSING BY VALUE
 // =====================================================
 void demonstrateByValue(Queue queue) {
     cout << "\n--- TEST PRZEKAZANIA PRZEZ WARTOSC ---";
-    cout << "\n *      Usuwamy pierszy element     * \n";
+    cout << "\n *      Usuwamy pierwszy element     * \n";
 
     int removedValue;
 
-    if (queue.dequeue(removedValue)) {
+    if(queue.dequeue(removedValue)){
         cout << "# Usunieto z kopii: " << removedValue << "\n";
+        
+    } else {
+        cout << "# Kolejka jest pusta.\n";
     }
 
     cout << "# Kopia po usunieciu:\n";
     queue.print();
 }
 
-
 // =====================================================
 //              PASSING BY REFERENCE
 // =====================================================
 void demonstrateByReference(Queue& queue) {
     cout << "\n--- TEST PRZEKAZANIA PRZEZ REFERENCJE ---";
-    cout << "\n *      Usuwamy pierszy element     * \n";
+    cout << "\n *      Usuwamy pierwszy element     * \n";
 
     int removedValue;
 
@@ -243,11 +243,10 @@ void demonstrateByReference(Queue& queue) {
     }
 }
 
-
 // =====================================================
 //                  NUMBERS PROVIDING
 // =====================================================
-bool readInt(string message, int& value) {
+bool readInt(const string& message, int& value) {
     while(true){
         cout << message;
         
@@ -261,7 +260,6 @@ bool readInt(string message, int& value) {
         cin.ignore(numeric_limits<streamsize>::max(), '\n');
     }
 }
-
 
 // =====================================================
 //                      MENU
@@ -283,7 +281,6 @@ void showMenu() {
 
     cout << "====================================\n";
 }
-
 
 // =====================================================
 //                      MAIN
