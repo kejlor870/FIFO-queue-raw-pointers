@@ -9,256 +9,205 @@ using namespace std;
 // =====================================================
 // KLASA QUEUE - kolejka FIFO
 // =====================================================
-
 class Queue {
     private:
-        int* data;       // Wskaznik do dynamicznej tablicy
-        int capacity;    // Pojemnosc tablicy
-        int count;       // Aktualna liczba elementow
-        int head;        // Indeks pierwszego elementu kolejki
+        int* data;
+        int capacity;
+        int count;
+        int firstElemIndex;
     
-        // Powiekszanie tablicy
+        // Enlarging array capacity
         void grow() {
             int newCapacity = capacity * 2;
     
             int* newData = new int[newCapacity];
     
-            // Kopiowanie elementow w kolejnosci FIFO
-            for (int i = 0; i < count; i++) {
-                newData[i] = data[(head + i) % capacity];
+            // Fill new enlarged array with values (FIFO)
+            for(int i = 0; i < count; i++){
+                newData[i] = data[(firstElemIndex + i) % capacity];
             }
     
-            // Usuwamy stara tablice
+            // Deleteing old array with its pointer
             delete[] data;
             data = nullptr;
     
-            // Podmieniamy tablice
+            // Assign new enlarged array data
             data = newData;
             capacity = newCapacity;
-            head = 0;
+            firstElemIndex = 0;
     
             cout << "Tablica zostala powiekszona do " << capacity << " elementow.\n";
         }
     
     public:
-    
-        // Konstruktor
+        // Constructor
         Queue(int initialCapacity = 4) {
+            if(initialCapacity <= 0){
+                throw invalid_argument("Niepoprawna pojemnosc kolejki.");
+            }
+            
             data = nullptr;
             capacity = 0;
             count = 0;
-            head = 0;
-    
-            if (initialCapacity <= 0) {
-                throw invalid_argument("Niepoprawna pojemnosc kolejki.");
-            }
-    
+            firstElemIndex = 0;
+            
             data = new int[initialCapacity];
             capacity = initialCapacity;
         }
-    
-        // Destruktor
+        
+        // Destructor 
         ~Queue() {
             delete[] data;
             data = nullptr;
         }
-    
-        // Dodawanie elementu do kolejki
+        
+        // Adding new element to Queue
         void enqueue(int value) {
-    
-            // Sprawdzamy, czy tablica jest pelna
-            if (count == capacity) {
-                grow();
-            }
-    
-            // Obliczamy indeks konca kolejki
-            int tail = (head + count) % capacity;
-    
-            data[tail] = value;
+            // Enlarge array if is full
+            if(count == capacity) grow();
+            
+            // Get last added element index in Queue
+            int lastElemIndex = (firstElemIndex + count) % capacity;
+            
+            data[lastElemIndex] = value;
             count++;
-    
+            
             cout << "Dodano element: " << value << "\n";
         }
-    
-        // Usuwanie pierwszego elementu
+        
+        // Pop first element from Queue
         bool dequeue(int& removedValue) {
-    
-            if (isEmpty()) {
-                return false;
-            }
-    
-            removedValue = data[head];
-    
-            head = (head + 1) % capacity;
+            if(isEmpty()) return false;
+            
+            removedValue = data[firstElemIndex];
+            
+            firstElemIndex = (firstElemIndex + 1) % capacity;
             count--;
-    
-            // Jezeli kolejka jest pusta, zerujemy poczatek
-            if (count == 0) {
-                head = 0;
-            }
-    
+            
+            // Queue emptied - reset firstElemIndex to 0
+            if(count == 0) firstElemIndex = 0;
+            
             return true;
         }
-    
-        // Odczyt pierwszego elementu bez usuwania
-        bool front(int& firstValue) const {
-    
-            if (isEmpty()) {
-                return false;
-            }
-    
-            firstValue = data[head];
+        
+        // Getter for first element in Queue
+        bool front(int& firstValue) {
+            if(isEmpty()) return false;
+            
+            firstValue = data[firstElemIndex];
+            
             return true;
         }
-    
-        // Sprawdzanie, czy kolejka jest pusta
-        bool isEmpty() const {
+        
+        bool isEmpty() {
             return count == 0;
         }
-    
-        // Zwracanie liczby elementow
-        int size() const {
+        
+        int size() {
             return count;
         }
-    
-        // Zwracanie pojemnosci tablicy
-        int getCapacity() const {
+        
+        int getCapacity() {
             return capacity;
         }
-    
-        // Wypisywanie calej kolejki
-        void print() const {
-    
-            if (isEmpty()) {
+        
+        // Printing out the entire queue
+        void print() {
+            if(isEmpty()){
                 cout << "Kolejka jest pusta.\n";
                 return;
             }
-    
+            
             cout << "Elementy kolejki: ";
-    
+            
             for (int i = 0; i < count; i++) {
-                cout << data[(head + i) % capacity] << " ";
+                cout << data[(firstElemIndex + i) % capacity] << " ";
             }
-    
+            
             cout << "\n";
         }
-    
-        // Ręczne kopiowanie kolejki do aktualnego obiektu
-        void copyFrom(const Queue& other) {
-    
-            // Zabezpieczenie przed kopiowaniem do samej siebie
-            if (this == &other) {
-                return;
-            }
-    
-            int* newData = new int[other.capacity];
-    
-            // Przepisujemy elementy petla
-            for (int i = 0; i < other.count; i++) {
-                newData[i] = other.data[(other.head + i) % other.capacity];
-            }
-    
-            // Usuwamy stara tablice
-            delete[] data;
+        
+        // Copy constructor
+        Queue(const Queue& other) {
             data = nullptr;
-    
-            // Podmieniamy wskaznik
-            data = newData;
-    
-            // Aktualizujemy informacje o kolejce
+            
             capacity = other.capacity;
             count = other.count;
             head = 0;
+            
+            data = new int[capacity];
+            
+            for (int i = 0; i < count; i++) {
+                data[i] = other.data[(other.head + i) % other.capacity];
+            }
         }
 };
 
 
 // =====================================================
-// REKURENCJA - SUMOWANIE TABLICY
+//              RECURRENCE - SUM ARRAY
 // =====================================================
-
 int recursiveSum(const int* array, int length, int& calls, int index = 0) {
-
-    // Zliczanie wywolan funkcji
+    // Counting function calls
     calls++;
 
-    // Warunek stopu
-    if (array == nullptr || index >= length) {
+    // Stop
+    if(array == nullptr || index >= length){
         return 0;
     }
-
-    // Aktualny element + kolejne wywolanie funkcji
+    
     return array[index] + recursiveSum(array, length, calls, index + 1);
 }
 
 
 // =====================================================
-// PRZEKAZANIE PRZEZ WARTOSC - RECZNA KOPIA
+//              PASSING BY VALUE
 // =====================================================
-
-void demonstrateByValue(const Queue& original) {
-
-    cout << "\n--- TEST KOPIOWANIA KOLEJKI ---\n";
-
-    // Tworzymy nowa kolejke
-    Queue copy(4);
-
-    // Recznie kopiujemy elementy
-    copy.copyFrom(original);
+void demonstrateByValue(Queue queue) {
+    cout << "\n--- TEST PRZEKAZANIA PRZEZ WARTOSC ---\n";
 
     int removedValue;
 
-    if (copy.dequeue(removedValue)) {
+    if (queue.dequeue(removedValue)) {
         cout << "Usunieto z kopii: " << removedValue << "\n";
     }
 
     cout << "Kopia po usunieciu:\n";
-    copy.print();
-
-    cout << "Oryginalna kolejka:\n";
-    original.print();
+    queue.print();
 }
 
 
 // =====================================================
-// PRZEKAZANIE PRZEZ REFERENCJE
+//              PASSING BY REFERENCE
 // =====================================================
-
 void demonstrateByReference(Queue& queue) {
-
     cout << "\n--- TEST PRZEKAZANIA PRZEZ REFERENCJE ---\n";
 
     int removedValue;
 
     if (queue.dequeue(removedValue)) {
         cout << "Usunieto z oryginalnej kolejki: " << removedValue << "\n";
-    }
-    else {
+        
+    } else {
         cout << "Kolejka jest pusta.\n";
+        
     }
 }
 
 
 // =====================================================
-// WCZYTYWANIE LICZB
+//                  NUMBERS PROVIDING
 // =====================================================
-
 bool readInt(string message, int& value) {
-
-    while (true) {
-
+    while(true){
         cout << message;
-
-        if (cin >> value) {
-            return true;
-        }
-
-        if (cin.eof()) {
-            return false;
-        }
-
+        
+        if(cin >> value) return true;
+        
+        if(cin.eof()) return false;
+        
         cout << "Blad! Wprowadz poprawna liczbe.\n";
-
+        
         cin.clear();
         cin.ignore(numeric_limits<streamsize>::max(), '\n');
     }
@@ -266,11 +215,9 @@ bool readInt(string message, int& value) {
 
 
 // =====================================================
-// MENU
+//                      MENU
 // =====================================================
-
 void showMenu() {
-
     cout << "\n====================================\n";
     cout << "             KOLEJKA FIFO\n";
     cout << "====================================\n";
@@ -290,172 +237,138 @@ void showMenu() {
 
 
 // =====================================================
-// MAIN
+//                      MAIN
 // =====================================================
-
 int main() {
-
     Queue queue(4);
-
     bool running = true;
 
-    while (running) {
-
+    while(running){
         showMenu();
-
+        
         int option;
-
-        if (!readInt("Wybierz opcje: ", option)) {
+        
+        if(!readInt("Wybierz opcje: ", option)){
             break;
         }
-
-        switch (option) {
-
-        // Dodawanie elementu
-        case 1: {
-
-            int value;
-
-            if (!readInt("Podaj wartosc: ", value)) {
-                return 0;
-            }
-
-            queue.enqueue(value);
-
-            cout << "Liczba elementow: " << queue.size() << "\n";
-            cout << "Pojemnosc tablicy: " << queue.getCapacity() << "\n";
-
-            break;
-        }
-
-        // Usuwanie elementu
-        case 2: {
-
-            int removedValue;
-
-            if (queue.dequeue(removedValue)) {
-                cout << "Usunieto element: " << removedValue << "\n";
-            }
-            else {
-                cout << "Kolejka jest pusta!\n";
-            }
-
-            break;
-        }
-
-        // Podglad pierwszego elementu
-        case 3: {
-
-            int firstValue;
-
-            if (queue.front(firstValue)) {
-                cout << "Pierwszy element: " << firstValue << "\n";
-            }
-            else {
-                cout << "Kolejka jest pusta!\n";
-            }
-
-            break;
-        }
-
-        // Wypisywanie calej kolejki
-        case 4:
-
-            queue.print();
-            break;
-
-        // Rozmiar i pojemnosc
-        case 5:
-
-            cout << "Liczba elementow: "
-                 << queue.size() << "\n";
-
-            cout << "Pojemnosc tablicy: "
-                 << queue.getCapacity() << "\n";
-
-            cout << "Czy kolejka jest pusta? ";
-
-            if (queue.isEmpty()) {
-                cout << "Tak\n";
-            }
-            else {
-                cout << "Nie\n";
-            }
-
-            break;
-
-        // Rekurencyjne sumowanie tablicy
-        case 6: {
-
-            int length;
-
-            if (!readInt("Podaj liczbe elementow (0-100): ", length)) {
-                return 0;
-            }
-
-            if (length < 0 || length > 100) {
-                cout << "Niepoprawna liczba elementow.\n";
-                break;
-            }
-
-            int values[100];
-
-            for (int i = 0; i < length; i++) {
-
-                if (!readInt(
-                    "Podaj element " + to_string(i + 1) + ": ",
-                    values[i])) {
+        
+        switch(option){
+            case 1: // Add element
+                int value;
+                
+                if (!readInt("Podaj wartosc: ", value)) {
                     return 0;
                 }
-            }
-
-            int calls = 0;
-
-            int sum = recursiveSum(values, length, calls);
-
-            cout << "Suma elementow: " << sum << "\n";
-            cout << "Liczba wywolan rekurencyjnych: " << calls << "\n";
-
-            break;
-        }
-
-        // Reczne kopiowanie kolejki
-        case 7:
-
-            cout << "\nOryginalna kolejka przed kopiowaniem:\n";
-            queue.print();
-
-            demonstrateByValue(queue);
-
-            cout << "Oryginalna kolejka po kopiowaniu:\n";
-            queue.print();
-
-            break;
-
-        // Przekazanie przez referencje
-        case 8:
-
-            cout << "\nOryginalna kolejka przed wywolaniem:\n";
-            queue.print();
-
-            demonstrateByReference(queue);
-
-            cout << "Oryginalna kolejka po wywolaniu:\n";
-            queue.print();
-
-            break;
-
-        // Wyjscie
-        case 0:
-
-            cout << "Koniec programu.\n";
-            running = false;
-            break;
-
-        default:
-
-            cout << "Niepoprawna opcja!\n";
-            break;
+                
+                queue.enqueue(value);
+                
+                cout << "Liczba elementow: " << queue.size() << "\n";
+                cout << "Pojemnosc tablicy: " << queue.getCapacity() << "\n";
+                
+                break;
+            case 2: // Dequeue element
+                int removedValue;
+                
+                if(queue.dequeue(removedValue)){
+                    cout << "Usunieto element: " << removedValue << "\n";
+                    
+                } else {
+                    cout << "Kolejka jest pusta!\n";
+                }
+                
+                break;
+            case 3: // Display first element
+                int firstValue;
+                
+                if(queue.front(firstValue)){
+                    cout << "Pierwszy element: " << firstValue << "\n";
+                    
+                }
+                else {
+                    cout << "Kolejka jest pusta!\n";
+                }
+                
+                break;
+            case 4: // Print out the Queue elements
+                queue.print();
+                
+                break;
+            case 5: // Display size, capacity and isEmpty from the Queue
+                cout << "Liczba elementow: " << queue.size() << "\n";
+                cout << "Pojemnosc tablicy: " << queue.getCapacity() << "\n";
+                cout << "Kolejka jest pusta: ";
+                
+                if(queue.isEmpty()){
+                    cout << "Tak\n";
+                }
+                else {
+                    cout << "Nie\n";
+                }
+                
+                break;
+            case 6: // Reccurenting sum array
+                int length;
+                
+                // Get form user number of elemets to sum
+                if(!readInt("Podaj liczbe elementow (0-100): ", length)){
+                    return 0;
+                }
+                
+                if (length < 0 || length > 100) {
+                    cout << "Niepoprawna liczba elementow.\n";
+                    break;
+                }
+                
+                int values[100];
+                
+                for (int i = 0; i < length; i++) {
+                
+                    if (!readInt(
+                        "Podaj element " + to_string(i + 1) + ": ",
+                        values[i])) {
+                        return 0;
+                    }
+                }
+                
+                int calls = 0;
+                
+                int sum = recursiveSum(values, length, calls);
+                
+                cout << "Suma elementow: " << sum << "\n";
+                cout << "Liczba wywolan rekurencyjnych: " << calls << "\n";
+                
+                break;
+            case 7: // Copying Queue
+                
+                cout << "\nOryginalna kolejka przed kopiowaniem:\n";
+                queue.print();
+                
+                demonstrateByValue(queue);
+                
+                cout << "Oryginalna kolejka po kopiowaniu:\n";
+                queue.print();
+                
+                break;
+            case 8: // Passing by reference
+                
+                cout << "\nOryginalna kolejka przed wywolaniem:\n";
+                queue.print();
+                
+                demonstrateByReference(queue);
+                
+                cout << "Oryginalna kolejka po wywolaniu:\n";
+                queue.print();
+                
+                break;
+            case 0: // Exit
+                
+                cout << "Koniec programu.\n";
+                running = false;
+                
+                break;
+            default:
+                cout << "Niepoprawna opcja!\n";
+                break;
         }
     }
 
